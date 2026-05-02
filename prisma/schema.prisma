@@ -1,0 +1,70 @@
+// ACME 1촌 인재풀 — Prisma 스키마 (MySQL, 배포용)
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Person {
+  id                  Int       @id @default(autoincrement())
+  linkedinUrl         String    @unique @db.VarChar(500)
+  owner               String    @db.VarChar(50)
+  firstName           String?   @db.VarChar(100)
+  lastName            String?   @db.VarChar(100)
+  fullName            String?   @db.VarChar(200)
+  rawPosition         String?   @db.Text
+  position            String?   @db.VarChar(500)
+  rawCompany          String?   @db.Text
+  company             String?   @db.VarChar(500)
+  roleGroup           String?   @db.VarChar(50)
+  roleSubGroup        String?   @db.VarChar(100)
+  roleGroupConfidence String?   @db.VarChar(20)
+  roleGroupManual     Boolean   @default(false)
+  yearsMin            Int?
+  yearsMax            Int?
+  yearsUpdatedAt      DateTime?
+  phone               String?   @db.VarChar(50)
+  email               String?   @db.VarChar(200)
+  hasChat             Boolean   @default(false)
+  keywords            String?   @db.Text
+  notes               String?   @db.Text
+  rawProfile          String?   @db.LongText
+  rowHash             String?   @db.VarChar(100)
+  normalizedAt        DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  messages            Message[]
+}
+
+model Message {
+  id        Int       @id @default(autoincrement())
+  personId  Int
+  person    Person    @relation(fields: [personId], references: [id], onDelete: Cascade)
+  sentAt    DateTime?
+  direction String?   @db.VarChar(20)
+  fromName  String?   @db.VarChar(200)
+  toName    String?   @db.VarChar(200)
+  text      String    @db.Text
+  createdAt DateTime  @default(now())
+
+  @@index([personId, sentAt])
+}
+
+model NormalizationCache {
+  id        Int      @id @default(autoincrement())
+  rawText   String   @unique @db.VarChar(500)
+  kind      String   @db.VarChar(50)
+  result    String   @db.Text
+  createdAt DateTime @default(now())
+}
+
+model SyncCheckpoint {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique @db.VarChar(100)
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt
+}

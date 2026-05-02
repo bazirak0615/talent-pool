@@ -1,0 +1,14 @@
+node_modules
+.next
+.git
+.gitignore
+.env
+.env.local
+.env.*.local
+data/*.db
+data/*.db-journal
+data/google-token.json
+.DS_Store
+*.log
+.harness
+README.md
